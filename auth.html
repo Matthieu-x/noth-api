@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noth - Acceso</title>
+    <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/3jsmx3.jpeg">
+    <meta property="og:description" content="Api gratuita - 150 solicitudes diarias con tu API key">
+    <meta property="og:image" content="https://files.catbox.moe/3jsmx3.jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000;
+            --secondary: #777;
+            --bg-card: #ffffff;
+            --border: #ececec;
+            --accent: #efdf0d;
+            --dot-color: #d1d1d1;
+            --dot-pattern: radial-gradient(var(--dot-color) 1px, transparent 1px);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Share Tech Mono", monospace;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 0;
+            background-image: var(--dot-pattern);
+            background-size: 20px 20px;
+            color: var(--primary);
+        }
+        #api-container {
+            width: min(410px, 94vw);
+            padding: 25px;
+            background-color: var(--bg-card);
+            background-image: var(--dot-pattern);
+            background-size: 15px 15px;
+            border-radius: 16px;
+            border: 2px solid var(--primary);
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.05);
+        }
+        header { text-align: center; margin-bottom: 5px; }
+        #header { font-size: 26px; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+        #fetching { font-size: 10px; color: var(--secondary); text-transform: uppercase; margin-top: 4px; }
+        .description { font-size: 11px; margin: 10px 0 12px 0; line-height: 1.4; text-align: center; }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px 0;
+            font-family: inherit;
+            font-size: 12px;
+            letter-spacing: 1px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--secondary);
+            cursor: pointer;
+        }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: bold; }
+        #msg {
+            display: none;
+            font-size: 11px;
+            line-height: 1.4;
+            padding: 9px 10px;
+            margin-bottom: 12px;
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+            background: var(--accent);
+        }
+        #msg.ok { background: var(--primary); color: #fff; }
+        .campo {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 2px solid var(--primary);
+            background: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            border-radius: 4px;
+        }
+        .campo::placeholder { text-transform: uppercase; font-size: 12px; color: var(--secondary); }
+        .campo:focus { box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.15); }
+        [hidden] { display: none !important; }
+        #captcha-box { display: flex; justify-content: center; margin: 4px 0 12px; min-height: 78px; }
+        .btn-main {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: #fff;
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        .btn-main:hover:not(:disabled) { background: #fff; color: var(--primary); }
+        .btn-main:disabled { opacity: 0.5; cursor: wait; }
+        .links {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            font-size: 11px;
+        }
+        .links a, .links button {
+            color: var(--primary);
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: 11px;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .footer {
+            margin-top: 18px;
+            padding-top: 15px;
+            font-size: 10px;
+            border-top: 2px solid var(--primary);
+            text-align: center;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <div id="api-container">
+        <header>
+            <h1 id="header">NOTH</h1>
+            <div id="fetching">API BASICA</div>
+        </header>
+        <div class="description" id="desc"></div>
+        <div class="tabs" id="tabs">
+            <button class="tab" data-vista="login" type="button">INGRESAR</button>
+            <button class="tab" data-vista="registro" type="button">REGISTRO</button>
+        </div>
+        <div id="msg" role="alert"></div>
+        <form id="form" novalidate>
+            <input class="campo" id="f-usuario" name="usuario" autocomplete="username" maxlength="120">
+            <input class="campo" id="f-correo" name="correo" type="email" autocomplete="email" maxlength="120" placeholder="CORREO">
+            <input class="campo" id="f-clave" name="clave" type="password" autocomplete="current-password" maxlength="100">
+            <input class="campo" id="f-clave2" name="clave2" type="password" autocomplete="new-password" maxlength="100" placeholder="REPETIR CONTRASEÑA">
+            <div id="captcha-box"></div>
+            <button class="btn-main" id="btn" type="submit"></button>
+        </form>
+        <div class="links" id="links"></div>
+        <div class="footer">© <span id="year">2026</span> | <b>BY Noth</b></div>
+    </div>
+
+    <script src="https://js.hcaptcha.com/1/api.js?render=explicit&onload=onHcaptcha" async defer></script>
+    <script src="/js/escribir.js"></script>
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+        escribir(document.getElementById("header"));
+
+        const $ = (id) => document.getElementById(id);
+        const campos = { usuario: $("f-usuario"), correo: $("f-correo"), clave: $("f-clave"), clave2: $("f-clave2") };
+
+        const VISTAS = {
+            login: {
+                ruta: "/login", sub: "INICIAR SESION", boton: "ENTRAR", url: "/auth/login", captcha: true,
+                desc: "Ingresa para ver las <b>APIS</b> y tu <b>API Key</b>.",
+                campos: ["usuario", "clave"], phUsuario: "USUARIO O CORREO", phClave: "CONTRASEÑA", auto: "current-password",
+                links: [["registro", "¿No tienes cuenta? Regístrate"], ["recuperar", "Olvidé mi contraseña"]]
+            },
+            registro: {
+                ruta: "/registro", sub: "CREAR CUENTA", boton: "CREAR CUENTA", url: "/auth/registro", captcha: true,
+                desc: "Crea tu cuenta y recibe tu <b>API Key</b> gratis: hasta <b>150 solicitudes</b> al día.",
+                campos: ["usuario", "correo", "clave"], phUsuario: "USUARIO", phClave: "CONTRASEÑA (MIN. 8)", auto: "new-password",
+                links: [["login", "¿Ya tienes cuenta? Ingresa"]]
+            },
+            recuperar: {
+                ruta: "/recuperar", sub: "RECUPERAR CONTRASEÑA", boton: "ENVIAR ENLACE", url: "/auth/olvide", captcha: true,
+                desc: "Escribe tu correo y te enviamos un <b>enlace</b> para cambiar tu contraseña.",
+                campos: ["correo"], links: [["login", "Volver a ingresar"]]
+            },
+            reset: {
+                ruta: "/reset", sub: "NUEVA CONTRASEÑA", boton: "CAMBIAR CONTRASEÑA", url: "/auth/reset", captcha: false,
+                desc: "Escribe tu nueva contraseña.",
+                campos: ["clave", "clave2"], phClave: "NUEVA CONTRASEÑA (MIN. 8)", auto: "new-password",
+                links: [["login", "Volver a ingresar"]]
+            }
+        };
+
+        let vista = "login";
+        let ultimoUsuario = "";
+        let widget = null;
+        let sitekey = null;
+        let scriptListo = false;
+
+        function mostrar(texto, ok = false, reenviar = false) {
+            const m = $("msg");
+            m.className = ok ? "ok" : "";
+            m.style.display = texto ? "block" : "none";
+            m.textContent = texto || "";
+            if (reenviar) {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.textContent = " Reenviar verificación";
+                b.style.cssText = "background:none;border:none;font:inherit;text-decoration:underline;cursor:pointer;color:inherit;padding:0";
+                b.onclick = reenviarVerificacion;
+                m.appendChild(document.createElement("br"));
+                m.appendChild(b);
+            }
+        }
+
+        function intentarCaptcha() {
+            if (widget !== null || !scriptListo || !sitekey) return;
+            if (!VISTAS[vista].captcha) return;
+            widget = hcaptcha.render("captcha-box", { sitekey, size: window.innerWidth < 380 ? "compact" : "normal" });
+        }
+        window.onHcaptcha = () => { scriptListo = true; intentarCaptcha(); };
+        fetch("/auth/config").then(r => r.json()).then(d => { sitekey = d.sitekey; intentarCaptcha(); }).catch(() => {});
+
+        function ir(nombre, limpiar = true) {
+            vista = nombre;
+            const v = VISTAS[nombre];
+            $("fetching").textContent = v.sub;
+            $("desc").innerHTML = v.desc;
+            $("btn").textContent = v.boton;
+            $("tabs").hidden = !(nombre === "login" || nombre === "registro");
+            document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.vista === nombre));
+            for (const [k, el] of Object.entries(campos)) el.hidden = !v.campos.includes(k);
+            campos.usuario.placeholder = v.phUsuario || "";
+            campos.clave.placeholder = v.phClave || "";
+            campos.clave.autocomplete = v.auto || "current-password";
+            $("captcha-box").hidden = !v.captcha;
+            $("links").innerHTML = "";
+            v.links.forEach(([destino, texto]) => {
+                const a = document.createElement("a");
+                a.href = VISTAS[destino].ruta;
+                a.textContent = texto;
+                a.onclick = (e) => { e.preventDefault(); ir(destino); };
+                $("links").appendChild(a);
+            });
+            if (history.state?.vista !== nombre && nombre !== "reset") history.replaceState({ vista: nombre }, "", v.ruta);
+            if (limpiar) mostrar("");
+            intentarCaptcha();
+        }
+        document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => ir(t.dataset.vista)));
+
+        function tokenCaptcha() {
+            return widget !== null ? hcaptcha.getResponse(widget) : "";
+        }
+        function reiniciarCaptcha() {
+            if (widget !== null) hcaptcha.reset(widget);
+        }
+
+        async function post(url, cuerpo) {
+            const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+            return r.json().catch(() => ({ status: false, message: "Respuesta inválida del servidor" }));
+        }
+
+        async function reenviarVerificacion() {
+            const captcha = tokenCaptcha();
+            if (!captcha) return mostrar("Resuelve el captcha y vuelve a pulsar «Reenviar verificación».");
+            const d = await post("/auth/reenviar", { usuario: ultimoUsuario, captcha });
+            reiniciarCaptcha();
+            mostrar(d.message, d.status);
+        }
+
+        $("form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const v = VISTAS[vista];
+            const cuerpo = {};
+            v.campos.forEach(k => { if (k !== "clave2") cuerpo[k] = campos[k].value.trim(); });
+            if (v.campos.includes("clave")) cuerpo.clave = campos.clave.value; // la contraseña no se recorta
+
+            if (vista === "reset") {
+                cuerpo.t = new URLSearchParams(location.search).get("t");
+                if (!cuerpo.t) return mostrar("El enlace no es válido.");
+                if (campos.clave.value !== campos.clave2.value) return mostrar("Las contraseñas no coinciden.");
+            }
+            if (v.captcha) {
+                cuerpo.captcha = tokenCaptcha();
+                if (!cuerpo.captcha) return mostrar("Resuelve el captcha para continuar.");
+            }
+            if (vista === "login") ultimoUsuario = cuerpo.usuario;
+
+            $("btn").disabled = true;
+            mostrar("");
+            try {
+                const d = await post(v.url, cuerpo);
+                if (d.status) {
+                    if (vista === "login") return (location.href = d.redirect || "/home");
+                    if (vista === "registro" || vista === "reset") {
+                        campos.clave.value = campos.clave2.value = "";
+                        if (vista === "reset") history.replaceState({}, "", "/login");
+                        ir("login");
+                    }
+                    mostrar(d.message, true);
+                } else {
+                    mostrar(d.message || "Ocurrió un error", false, Boolean(d.noVerificado));
+                }
+            } catch {
+                mostrar("No se pudo conectar con el servidor.");
+            } finally {
+                $("btn").disabled = false;
+                if (v.captcha) reiniciarCaptcha();
+            }
+        });
+
+        // Vista inicial según la ruta y mensajes que vienen del enlace del correo
+        const ruta = location.pathname;
+        const params = new URLSearchParams(location.search); // se lee antes de que ir() limpie la URL
+        ir(ruta === "/registro" ? "registro" : ruta === "/recuperar" ? "recuperar" : ruta === "/reset" ? "reset" : "login", false);
+        if (params.get("ok") === "verificado") mostrar("Correo verificado. Ya puedes ingresar.", true);
+        if (params.get("err") === "enlace") mostrar("El enlace no es válido o ya venció. Ingresa y pide uno nuevo.");
+        if (ruta === "/reset" && !params.get("t")) mostrar("El enlace no es válido. Pide uno nuevo desde «Olvidé mi contraseña».");
+    </script>
+</body>
+</html>

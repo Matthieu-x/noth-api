@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noth - Documentación</title>
+    <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/3jsmx3.jpeg">
+    <meta property="og:description" content="Api gratuita - 150 solicitudes diarias con tu API key">
+    <meta property="og:image" content="https://files.catbox.moe/3jsmx3.jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000;
+            --secondary: #777;
+            --bg-card: #ffffff;
+            --border: #ececec;
+            --dot-color: #d1d1d1;
+            --dot-pattern: radial-gradient(var(--dot-color) 1px, transparent 1px);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Share Tech Mono", monospace;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+            background-image: var(--dot-pattern);
+            background-size: 20px 20px;
+            color: var(--primary);
+        }
+        #api-container {
+            width: min(460px, 94vw);
+            padding: 25px;
+            background-color: var(--bg-card);
+            background-image: var(--dot-pattern);
+            background-size: 15px 15px;
+            border-radius: 16px;
+            border: 2px solid var(--primary);
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.05);
+        }
+        header { text-align: center; margin-bottom: 5px; }
+        #header { font-size: 24px; margin: 0; letter-spacing: 1px; text-transform: uppercase; word-break: break-word; }
+        #fetching { font-size: 10px; color: var(--secondary); text-transform: uppercase; margin-top: 4px; }
+        .controls-wrapper { display: flex; justify-content: space-between; align-items: center; padding: 8px 5px; margin: 10px 0; border-bottom: 1px solid var(--border); }
+        .icon-btn { color: var(--primary); text-decoration: none; display: flex; align-items: center; }
+        .stats-bar { font-size: 8.5px; padding: 6px 10px; background: var(--primary); color: #fff; border-radius: 4px; margin-bottom: 14px; }
+        label { display: block; font-size: 10px; text-transform: uppercase; color: var(--secondary); margin: 12px 0 4px; }
+        .campo {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--primary);
+            background: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            border-radius: 4px;
+        }
+        textarea.campo { resize: vertical; min-height: 60px; }
+        .btn-main {
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--primary);
+            color: #fff;
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        .btn-main:hover:not(:disabled) { background: #fff; color: var(--primary); }
+        .btn-main:disabled { opacity: 0.5; cursor: wait; }
+        .caja {
+            margin-top: 14px;
+            padding: 10px;
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+            font-size: 11px;
+            word-break: break-all;
+            background: #fff;
+            position: relative;
+        }
+        .caja b { display: block; font-size: 9px; color: var(--secondary); text-transform: uppercase; margin-bottom: 4px; }
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: inherit;
+            font-size: 11px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .copiar { position: absolute; top: 8px; right: 8px; font-size: 9px; background: var(--primary); color: #fff; border: none; border-radius: 3px; padding: 3px 7px; cursor: pointer; }
+        .ok { color: #0a7a2f; }
+        .error { color: #b00020; }
+        .footer { margin-top: 18px; padding-top: 15px; font-size: 10px; border-top: 2px solid var(--primary); text-align: center; color: var(--secondary); }
+    </style>
+</head>
+<body>
+    <div id="api-container">
+        <header>
+            <h1 id="header">…</h1>
+            <div id="fetching">DOCUMENTACIÓN</div>
+        </header>
+        <div class="controls-wrapper">
+            <a href="#" id="volver" class="icon-btn" title="Volver a la categoría">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+            </a>
+            <a href="/home" class="icon-btn" title="Home">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </a>
+        </div>
+        <div class="stats-bar"><span id="ruta-metodo">GET</span></div>
+
+        <label id="lbl-param">Parámetro</label>
+        <input class="campo" id="valor-param" autocomplete="off">
+
+        <label>Parámetros extra (opcional, uno por línea, clave=valor)</label>
+        <textarea class="campo" id="extra" placeholder="limit=5&#10;format=360p"></textarea>
+
+        <button class="btn-main" id="ejecutar" type="button">EJECUTAR</button>
+
+        <div class="caja">
+            <b>URL de la solicitud</b>
+            <pre id="url-solicitud">…</pre>
+        </div>
+        <div class="caja" id="caja-respuesta" style="display:none">
+            <b id="estado-respuesta">RESPUESTA</b>
+            <button class="copiar" id="copiar" type="button">COPIAR</button>
+            <pre id="respuesta"></pre>
+        </div>
+
+        <div class="footer">© <span id="year">2026</span> | <b>BY Noth</b></div>
+    </div>
+    <script src="/js/escribir.js"></script>
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+        const $ = (id) => document.getElementById(id);
+
+        const partes = location.pathname.split("/").filter(Boolean); // ["api", categoria, endpoint, "ui"]
+        const categoria = decodeURIComponent(partes[1] || "");
+        const endpoint = decodeURIComponent(partes[2] || "");
+        $("volver").href = `/api/${categoria}`;
+        escribir($("header"), `${categoria}/${endpoint}`.toUpperCase());
+
+        let miKey = "";
+        let param = "query";
+
+        async function cargar() {
+            const y = await fetch("/auth/yo", { cache: "no-store" });
+            if (y.status === 401) return (location.href = "/login");
+            miKey = (await y.json()).apikey || "";
+
+            const m = await fetch(`/api/${categoria}-${endpoint}.js`, { cache: "no-store" });
+            const codigo = m.ok ? await m.text() : "";
+            param = codigo.match(/prm\s*=\s*'([^']+)'/)?.[1] || "query";
+            const udf = codigo.match(/udf\s*=\s*'([^']*)'/)?.[1] || "";
+            $("lbl-param").textContent = `Parámetro: ${param}`;
+            $("valor-param").placeholder = udf || "valor de " + param;
+            $("valor-param").value = udf;
+            actualizarUrl();
+        }
+
+        function armarUrl() {
+            const u = new URL(`${location.origin}/api/${categoria}/${endpoint}`);
+            if ($("valor-param").value.trim()) u.searchParams.set(param, $("valor-param").value.trim());
+            for (const linea of $("extra").value.split("\n")) {
+                const i = linea.indexOf("=");
+                if (i > 0) u.searchParams.set(linea.slice(0, i).trim(), linea.slice(i + 1).trim());
+            }
+            u.searchParams.set("apikey", miKey || "TU_API_KEY");
+            return u;
+        }
+        function actualizarUrl() { $("url-solicitud").textContent = armarUrl().toString(); }
+        $("valor-param").addEventListener("input", actualizarUrl);
+        $("extra").addEventListener("input", actualizarUrl);
+
+        $("ejecutar").addEventListener("click", async () => {
+            const boton = $("ejecutar");
+            boton.disabled = true;
+            boton.textContent = "EJECUTANDO...";
+            const caja = $("caja-respuesta");
+            const estado = $("estado-respuesta");
+            caja.style.display = "block";
+            try {
+                const inicio = Date.now();
+                const r = await fetch(armarUrl());
+                const texto = await r.text();
+                let bonito = texto;
+                try { bonito = JSON.stringify(JSON.parse(texto), null, 2); } catch {}
+                $("respuesta").textContent = bonito;
+                estado.textContent = `RESPUESTA · HTTP ${r.status} · ${Date.now() - inicio} ms`;
+                estado.className = r.ok ? "ok" : "error";
+            } catch (err) {
+                $("respuesta").textContent = String(err);
+                estado.textContent = "ERROR DE CONEXIÓN";
+                estado.className = "error";
+            } finally {
+                boton.disabled = false;
+                boton.textContent = "EJECUTAR";
+            }
+        });
+
+        $("copiar").addEventListener("click", async (e) => {
+            try { await navigator.clipboard.writeText($("respuesta").textContent) } catch {}
+            e.target.textContent = "COPIADO";
+            setTimeout(() => (e.target.textContent = "COPIAR"), 1200);
+        });
+
+        cargar();
+    </script>
+</body>
+</html>

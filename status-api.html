@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Api Information</title>
+      <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/3jsmx3.jpeg">
+      <meta property="og:description" content="Api gratuita - 150 solicitudes diarias con tu API key">
+      <meta property="og:image" content="https://files.catbox.moe/3jsmx3.jpeg">
+      <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+   <style>
+      :root {
+         --primary: #000;
+         --secondary: #666;
+         --bg-card: #ffffff;
+         --border: #000;
+         --accent: #efdf0d;
+         --dot-pattern: radial-gradient(#d1d1d1 1px, transparent 1px);
+      }
+      body {
+         font-family: "Share Tech Mono", monospace;
+         margin: 0;
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         min-height: 100vh;
+         background-image: var(--dot-pattern);
+         background-size: 20px 20px;
+         color: var(--primary);
+         padding: 20px 0;
+      }
+      #main-container {
+         width: 90%;
+         max-width: 850px;
+         padding: 30px;
+         background-color: var(--bg-card);
+         background-image: var(--dot-pattern);
+         background-size: 15px 15px;
+         border: 2px solid var(--primary);
+         border-radius: 16px;
+         box-shadow: 10px 10px 0px rgba(0,0,0,0.1);
+      }
+      header {
+         text-align: center;
+         border-bottom: 2px solid var(--primary);
+         margin-bottom: 20px;
+         padding-bottom: 10px;
+      }
+      h1 {
+         font-size: 24px;
+         margin: 0;
+         text-transform: uppercase;
+      }
+      h3 {
+         font-size: 14px;
+         text-transform: uppercase;
+         margin: 0 0 15px 0;
+         border-left: 4px solid var(--primary);
+         padding-left: 10px;
+      }
+      .grid {
+         display: grid;
+         grid-template-columns: repeat(2, 1fr);
+         gap: 20px;
+      }
+      .boxed {
+         border: 2px solid var(--primary);
+         padding: 15px;
+         background: rgba(255,255,255,0.9);
+         border-radius: 8px;
+      }
+      .full-width {
+         grid-column: span 2;
+      }
+      #endpoints-container {
+         display: grid;
+         grid-template-columns: repeat(3, 1fr);
+         gap: 10px;
+         font-size: 12px;
+      }
+      .data-list {
+         font-size: 13px;
+      }
+      .data-row {
+         padding: 4px 0;
+         display: block;
+         border-bottom: 1px dashed #eee;
+      }
+      .data-row-library {
+         padding: 4px 0;
+         border-bottom: 1px dashed #eee;
+      }
+      b.label {
+         color: var(--secondary);
+         text-transform: uppercase;
+         font-size: 11px;
+         margin-right: 5px;
+      }
+      .footer {
+         margin-top: 20px;
+         text-align: center;
+         font-size: 10px;
+         color: var(--secondary);
+         border-top: 1px solid #ddd;
+         padding-top: 10px;
+      }
+      .dev-table {
+         width: 100%;
+         border-collapse: collapse;
+      }
+      .dev-table td {
+         padding: 8px 0;
+         vertical-align: middle;
+         border-bottom: 1px solid #eee;
+      }
+      .dev-table tr:last-child td {
+         border-bottom: none;
+      }
+      .ic {
+         width: 35px;
+         display: flex;
+         align-items: center;
+      }
+      .dev-info b {
+         display: block;
+         font-size: 12px;
+         color: var(--primary);
+      }
+      .dev-info small a {
+         color: var(--secondary);
+         text-decoration: none;
+         font-size: 11px;
+      }
+      @media (max-width: 768px) {
+         .grid {
+            grid-template-columns: 1fr;
+         }
+         .full-width {
+            grid-column: span 1;
+         }
+         #endpoints-container {
+            grid-template-columns: repeat(2, 1fr);
+         }
+      }
+      svg {
+         fill: var(--primary);
+         flex-shrink: 0;
+      }
+   </style>
+</head>
+<body>
+   <div id="main-container">
+      <header>
+         <h1 id="header">INFORMACIÓN - NOTH</h1>
+         <div
+            style="font-size: 10px; color: var(--secondary);"
+            id="live-clock"
+         >
+            SISTEMA: ACTIVO | 00/00/0000 [00:00:00]
+         </div>
+      </header>
+      <div class="grid">
+         <div class="boxed">
+            <div class="stat-item">
+               <svg width="40" height="40" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+               </svg>
+               <div class="stat-info">
+                  <h2>SOLICITUDES HOY</h2>
+                  <div class="count" id="requestCount">0</div>
+               </div>
+            </div>
+         </div>
+         <div class="boxed">
+            <div class="stat-item">
+               <svg width="40" height="40" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+               </svg>
+               <div class="stat-info">
+                  <h2>USUARIOS</h2>
+                  <div class="count" id="userCount">0</div>
+               </div>
+            </div>
+         </div>
+         <div class="boxed">
+            <h3>Sistema Interno</h3>
+            <div class="data-list">
+               <div class="data-row">
+                  <b class="label">PLT:</b>
+                  <span id="platform">...</span>
+               </div>
+               <div class="data-row">
+                  <b class="label">RAM:</b>
+                  <span id="ram">...</span>
+               </div>
+               <div class="data-row">
+                  <b class="label">CPU:</b>
+                  <span id="cpu">...</span>
+               </div>
+               <div class="data-row">
+                  <b class="label">DISCO:</b>
+                  <span id="ssd">...</span>
+               </div>
+               <div class="data-row">
+                  <b class="label">NODE:</b>
+                  <span id="node">...</span>
+               </div>
+               <div class="data-row">
+                  <b class="label">UPT:</b>
+                  <span id="runtime">--:--:--:--</span>
+               </div>
+            </div>
+         </div>
+         <div class="boxed">
+            <h3>CATEGORIAS DISPONIBLES</h3>
+            <div id="endpoints-container">
+               <div class="data-row-library">
+                  CARGANDO...
+               </div>
+            </div>
+         </div>
+         <div class="boxed full-width">
+            <h3>Especificaciones del procesador</h3>
+            <div
+               id="processor"
+               style="font-size: 12px; color: var(--secondary); white-space: pre-line;"
+            >Cargando...</div>
+         </div>
+      </div>
+      <div class="footer">
+         © <span id="year">2026</span> | BY Noth
+      </div>
+   </div>
+   <script src="/js/escribir.js"></script>
+   <script>
+      escribir(document.getElementById('header'))
+      function actualizarReloj() {
+         let ahora = new Date()
+         let dia = String(ahora.getDate()).padStart(2, '0')
+         let mes = String(ahora.getMonth() + 1).padStart(2, '0')
+         let año = ahora.getFullYear()
+         let horas = String(ahora.getHours()).padStart(2, '0')
+         let minutos = String(ahora.getMinutes()).padStart(2, '0')
+         let segundos = String(ahora.getSeconds()).padStart(2, '0')
+         document.getElementById('live-clock').textContent =
+            `SISTEMA: ACTIVO | ${dia}/${mes}/${año} [${horas}:${minutos}:${segundos}]`
+         document.getElementById('year').textContent = año
+      }
+      let uptimeBase = null
+      const gb = (b) => (b / 1024 ** 3).toFixed(2)
+      const pad = (n) => String(n).padStart(2, '0')
+      function pintarUptime() {
+         if (uptimeBase === null) return
+         let t = Math.floor(uptimeBase.seg + (Date.now() - uptimeBase.desde) / 1000)
+         const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60
+         document.getElementById('runtime').textContent = `${pad(d)}:${pad(h)}:${pad(m)}:${pad(s)}`
+      }
+      async function cargarEstado() {
+         try {
+            let res = await fetch('/status-api/data', { cache: 'no-store' })
+            if (res.status === 401) return (location.href = '/login')
+            let e = await res.json()
+            const set = (id, txt) => (document.getElementById(id).textContent = txt)
+            set('requestCount', e.solicitudesHoy ?? '-')
+            set('userCount', e.usuarios ?? '-')
+            set('platform', e.plataforma)
+            set('ram', `${gb(e.ramUsada)} GB / ${gb(e.ramTotal)} GB`)
+            set('cpu', `${e.cpuUso.toFixed(2)}% / 100% (${e.cpuModelo})`)
+            set('ssd', e.disco ? `${gb(e.disco.usado)} GB / ${gb(e.disco.total)} GB` : 'No disponible')
+            set('node', `${e.node} (proceso: ${(e.procesoRss / 1024 ** 2).toFixed(0)} MB)`)
+            set('processor', `Modelo: ${e.cpuModelo}\nHilos: ${e.cpuHilos}\nFrecuencia: ${e.cpuMhz ? e.cpuMhz + ' MHz' : 'No disponible'}\nArquitectura: ${e.plataforma.match(/\(([^)]+)\)$/)?.[1] ?? '-'}`)
+            uptimeBase = { seg: e.uptime, desde: Date.now() }
+         } catch (error) {
+            console.error('Error cargando estado:', error)
+         }
+      }
+      actualizarReloj()
+      setInterval(actualizarReloj, 1000)
+      setInterval(pintarUptime, 1000)
+      cargarEstado()
+      setInterval(cargarEstado, 5000)
+      async function cargarCategorias() {
+         let container = document.getElementById('endpoints-container')
+         try {
+            let res = await fetch('/api/', { cache: "no-store" })
+            if (!res.ok)
+               throw new Error('No se pudo acceder a /api/')
+            let html = await res.text()
+            let doc = new DOMParser().parseFromString(html, "text/html")
+            let archivos = [...doc.querySelectorAll("a[href]")]
+               .map(a => decodeURIComponent(a.getAttribute("href")))
+               .map(href => href.split("/").pop())
+               .filter(name => /^[^/]+-[^/]+\.js$/i.test(name));
+            let categorias = [...new Set(archivos.map(file => {
+               const name = file.replace(/\.js$/i, "");
+               const separator = name.indexOf("-");
+               return name.slice(0, separator).toUpperCase();
+            }))].sort();
+            if (!categorias.length) {
+               container.innerHTML = `
+                  <div class="data-row-library">
+                     NO HAY CATEGORÍAS DISPONIBLES
+                  </div>
+               `
+               return
+            }
+            container.innerHTML = categorias.map(categoria => `
+               <div class="data-row-library">
+                  <a href="/api/${categoria.toLowerCase()}" style="text-decoration:none; color:inherit; display:flex; justify-content:space-between; align-items:center;">
+                     <b class="label">${categoria}:</b>
+                     <span style="font-weight:bold;">IR ➔</span>
+                  </a>
+               </div>
+            `).join('')
+         } catch (error) {
+            console.error('Error cargando categorías:', error)
+            container.innerHTML = `
+               <div class="data-row-library">
+                  NO HAY CATEGORÍAS DISPONIBLES
+               </div>
+            `
+         }
+      }
+      cargarCategorias()
+   </script>
+</body>
+</html>

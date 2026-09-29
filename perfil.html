@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noth - Perfil</title>
+    <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/3jsmx3.jpeg">
+    <meta property="og:description" content="Api gratuita - 150 solicitudes diarias con tu API key">
+    <meta property="og:image" content="https://files.catbox.moe/3jsmx3.jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000;
+            --secondary: #777;
+            --bg-card: #ffffff;
+            --border: #ececec;
+            --dot-color: #d1d1d1;
+            --dot-pattern: radial-gradient(var(--dot-color) 1px, transparent 1px);
+            --sk-base: #f0f0f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Share Tech Mono", monospace;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 0;
+            background-image: var(--dot-pattern);
+            background-size: 20px 20px;
+            color: var(--primary);
+        }
+        #api-container {
+            width: min(410px, 94vw);
+            padding: 25px;
+            background-color: var(--bg-card);
+            background-image: var(--dot-pattern);
+            background-size: 15px 15px;
+            border-radius: 16px;
+            border: 2px solid var(--primary);
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.05);
+        }
+        header { text-align: center; margin-bottom: 5px; }
+        #header { font-size: 26px; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+        #fetching { font-size: 10px; color: var(--secondary); text-transform: uppercase; margin-top: 4px; }
+        .controls-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 5px;
+            margin-top: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .icon-btn { cursor: pointer; color: var(--primary); display: flex; align-items: center; text-decoration: none; background: none; border: none; padding: 0; }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 8.5px;
+            padding: 6px 10px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 4px;
+            margin: 10px 0 14px;
+        }
+        .fila {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 4px;
+            border-bottom: 1px dashed var(--border);
+            font-size: 13px;
+            word-break: break-all;
+        }
+        .fila b { color: var(--secondary); font-size: 10px; text-transform: uppercase; white-space: nowrap; padding-top: 2px; }
+        .titulo {
+            font-size: 12px;
+            text-transform: uppercase;
+            margin: 18px 0 8px;
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+        }
+        .key {
+            font-size: 22px;
+            letter-spacing: 2px;
+            text-align: center;
+            padding: 12px;
+            background: #fff;
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+        }
+        .barra { height: 12px; margin-top: 10px; background: #fff; border: 2px solid var(--primary); border-radius: 4px; overflow: hidden; }
+        #relleno { height: 100%; width: 0; background: var(--primary); transition: width 0.4s; }
+        .uso { font-size: 10px; text-align: center; color: var(--secondary); text-transform: uppercase; margin-top: 6px; }
+        .ayuda { font-size: 10px; line-height: 1.5; color: var(--secondary); word-break: break-all; margin: 0; }
+        .acciones { display: flex; gap: 8px; margin-top: 16px; }
+        .acciones button {
+            flex: 1;
+            padding: 11px;
+            font-family: inherit;
+            font-size: 12px;
+            letter-spacing: 1px;
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .oscuro { background: var(--primary); color: #fff; }
+        .oscuro:hover { background: #fff; color: var(--primary); }
+        .claro { background: #fff; color: var(--primary); }
+        .claro:hover { background: var(--primary); color: #fff; }
+        .footer {
+            margin-top: 18px;
+            padding-top: 15px;
+            font-size: 10px;
+            border-top: 2px solid var(--primary);
+            text-align: center;
+            color: var(--secondary);
+        }
+        .skeleton { background-color: var(--sk-base); position: relative; overflow: hidden; border-radius: 3px; display: inline-block; width: 110px; height: 12px; }
+        .skeleton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+            animation: shimmer 1.2s infinite;
+        }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+    </style>
+</head>
+<body>
+    <div id="api-container">
+        <header>
+            <h1 id="header">PERFIL</h1>
+            <div id="fetching">MI CUENTA</div>
+        </header>
+        <div class="controls-wrapper">
+            <a href="/home" class="icon-btn" title="Home">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </a>
+            <button id="salir-icono" class="icon-btn" title="Cerrar sesión" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="stats-bar">
+            <span>ESTADO: CUENTA VERIFICADA</span>
+            <span id="limite-txt">LIMITE: 150 / DIA</span>
+        </div>
+
+        <div class="fila"><b>Usuario</b><span id="p-usuario"><span class="skeleton"></span></span></div>
+        <div class="fila"><b>Correo</b><span id="p-correo"><span class="skeleton"></span></span></div>
+        <div class="fila"><b>Plan</b><span id="p-plan"><span class="skeleton"></span></span></div>
+
+        <div class="titulo">Tu API Key</div>
+        <div class="key" id="p-key"><span class="skeleton" style="width:140px;height:20px"></span></div>
+
+        <div class="titulo">Uso de hoy</div>
+        <div class="barra"><div id="relleno"></div></div>
+        <div class="uso" id="p-uso">- / 150 solicitudes</div>
+
+        <div class="titulo">Cómo usarla</div>
+        <p class="ayuda">/api/busqueda/youtube?query=gato&amp;apikey=<span id="p-key-ej">TU_KEY</span></p>
+
+        <div id="bloque-vip" style="display:none">
+            <div class="titulo">Plan VIP</div>
+            <p class="ayuda">1000 solicitudes diarias, pago único de $3 USD.</p>
+            <a href="/vip" style="text-decoration:none">
+                <button class="oscuro" type="button" style="width:100%;padding:11px;font-family:inherit;font-size:12px;letter-spacing:1px;border:2px solid var(--primary);border-radius:4px;cursor:pointer">VER PLAN VIP</button>
+            </a>
+        </div>
+
+        <div id="bloque-admin" style="display:none">
+            <div class="titulo">Administración</div>
+            <a href="/admin" style="text-decoration:none">
+                <button class="claro" type="button" style="width:100%;padding:11px;font-family:inherit;font-size:12px;letter-spacing:1px;border:2px solid var(--primary);border-radius:4px;cursor:pointer">PANEL DE ADMINISTRACIÓN</button>
+            </a>
+        </div>
+
+        <div class="acciones">
+            <button class="oscuro" id="copiar" type="button">COPIAR KEY</button>
+            <button class="claro" id="salir" type="button">SALIR</button>
+        </div>
+        <div class="footer">© <span id="year">2026</span> | <b>BY Noth</b></div>
+    </div>
+    <script src="/js/escribir.js"></script>
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+        escribir(document.getElementById("header"));
+        const $ = (id) => document.getElementById(id);
+        let miKey = "";
+
+        async function cerrarSesion() {
+            await fetch("/auth/logout", { method: "POST" }).catch(() => {});
+            location.href = "/login";
+        }
+        $("salir").addEventListener("click", cerrarSesion);
+        $("salir-icono").addEventListener("click", cerrarSesion);
+
+        $("copiar").addEventListener("click", async (e) => {
+            if (!miKey) return;
+            try {
+                await navigator.clipboard.writeText(miKey);
+            } catch {
+                const t = document.createElement("textarea");
+                t.value = miKey;
+                document.body.appendChild(t);
+                t.select();
+                document.execCommand("copy");
+                t.remove();
+            }
+            e.target.textContent = "COPIADA";
+            setTimeout(() => (e.target.textContent = "COPIAR KEY"), 1500);
+        });
+
+        async function cargar() {
+            try {
+                const r = await fetch("/auth/yo", { cache: "no-store" });
+                if (r.status === 401) return (location.href = "/login");
+                const d = await r.json();
+                miKey = d.apikey;
+                $("p-usuario").textContent = d.usuario;
+                $("p-correo").textContent = d.correo;
+                $("p-plan").textContent = d.plan === "vip" ? "VIP" : "GRATIS";
+                if (d.plan !== "vip") document.getElementById("bloque-vip").style.display = "block";
+                if (d.esAdmin) document.getElementById("bloque-admin").style.display = "block";
+                $("p-key").textContent = d.apikey;
+                $("p-key-ej").textContent = d.apikey;
+                $("relleno").style.width = Math.min(100, (d.usos / d.limite) * 100) + "%";
+                $("p-uso").textContent = `${d.usos} / ${d.limite} solicitudes`;
+                $("limite-txt").textContent = `LIMITE: ${d.limite} / DIA`;
+            } catch (err) {
+                console.error(err);
+                $("p-usuario").textContent = "No se pudo cargar";
+            }
+        }
+        cargar();
+    </script>
+</body>
+</html>

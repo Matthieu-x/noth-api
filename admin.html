@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noth - Admin</title>
+    <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/3jsmx3.jpeg">
+    <meta name="robots" content="noindex">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000;
+            --secondary: #777;
+            --bg-card: #ffffff;
+            --border: #ececec;
+            --dot-color: #d1d1d1;
+            --dot-pattern: radial-gradient(var(--dot-color) 1px, transparent 1px);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Share Tech Mono", monospace;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+            background-image: var(--dot-pattern);
+            background-size: 20px 20px;
+            color: var(--primary);
+        }
+        #api-container {
+            width: min(680px, 94vw);
+            padding: 25px;
+            background-color: var(--bg-card);
+            background-image: var(--dot-pattern);
+            background-size: 15px 15px;
+            border-radius: 16px;
+            border: 2px solid var(--primary);
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.05);
+        }
+        header { text-align: center; margin-bottom: 5px; }
+        #header { font-size: 24px; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+        #fetching { font-size: 10px; color: var(--secondary); text-transform: uppercase; margin-top: 4px; }
+        .controls-wrapper { display: flex; justify-content: space-between; padding: 8px 5px; margin: 10px 0; border-bottom: 1px solid var(--border); }
+        .icon-btn { color: var(--primary); text-decoration: none; }
+        .stats-bar { font-size: 9px; padding: 6px 10px; background: var(--primary); color: #fff; border-radius: 4px; margin-bottom: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); word-break: break-all; }
+        th { font-size: 9px; text-transform: uppercase; color: var(--secondary); }
+        .pill { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 9px; text-transform: uppercase; }
+        .pill.vip { background: var(--primary); color: #fff; }
+        .pill.gratis { background: var(--border); color: var(--secondary); }
+        .pill.no-verif { background: #fee; color: #b00020; }
+        .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-mini { font-family: inherit; font-size: 10px; padding: 5px 8px; border: 2px solid var(--primary); border-radius: 4px; cursor: pointer; background: #fff; color: var(--primary); }
+        .btn-mini.oscuro { background: var(--primary); color: #fff; }
+        .btn-mini.peligro { border-color: #b00020; color: #b00020; }
+        .footer { margin-top: 18px; padding-top: 15px; font-size: 10px; border-top: 2px solid var(--primary); text-align: center; color: var(--secondary); }
+        #tabla-wrap { overflow-x: auto; }
+        #mensaje { display: none; font-size: 11px; padding: 8px 10px; border: 2px solid var(--primary); border-radius: 4px; margin-bottom: 10px; }
+        #mensaje.ok { background: var(--primary); color: #fff; }
+    </style>
+</head>
+<body>
+    <div id="api-container">
+        <header>
+            <h1 id="header">ADMIN</h1>
+            <div id="fetching">PANEL DE ADMINISTRACIÓN</div>
+        </header>
+        <div class="controls-wrapper">
+            <a href="/perfil" class="icon-btn" title="Perfil">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </a>
+            <a href="/home" class="icon-btn" title="Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </a>
+        </div>
+        <div class="stats-bar">
+            <span id="total-txt">USUARIOS: …</span> ·
+            <span id="vip-txt">VIP: …</span>
+        </div>
+
+        <div id="mensaje"></div>
+        <div id="tabla-wrap">
+            <table>
+                <thead>
+                    <tr><th>Usuario</th><th>Correo</th><th>Plan</th><th>Hoy</th><th>API Key</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="tbody">
+                    <tr><td colspan="6">Cargando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">© <span id="year">2026</span> | <b>BY Noth</b></div>
+    </div>
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+        const $ = (id) => document.getElementById(id);
+
+        function mostrarMensaje(texto, ok) {
+            const m = $("mensaje");
+            m.textContent = texto;
+            m.className = ok ? "ok" : "";
+            m.style.display = "block";
+            setTimeout(() => (m.style.display = "none"), 3500);
+        }
+
+        async function cargar() {
+            const r = await fetch("/admin/usuarios", { cache: "no-store" });
+            if (r.status === 403) return (location.href = "/home");
+            if (r.status === 401) return (location.href = "/login");
+            const d = await r.json();
+            if (!d.status) return mostrarMensaje(d.message || "No se pudo cargar", false);
+
+            $("total-txt").textContent = `USUARIOS: ${d.total}`;
+            $("vip-txt").textContent = `VIP: ${d.data.filter(u => u.plan === "vip").length}`;
+
+            const cuerpo = $("tbody");
+            cuerpo.innerHTML = "";
+            if (!d.total) { cuerpo.innerHTML = '<tr><td colspan="6">Sin usuarios todavía</td></tr>'; return; }
+
+            for (const u of d.data) {
+                const fila = document.createElement("tr");
+                const esVip = u.plan === "vip";
+                fila.innerHTML = `
+                    <td>${u.usuario}</td>
+                    <td>${u.correo}</td>
+                    <td><span class="pill ${esVip ? "vip" : "gratis"}">${esVip ? "VIP" : "GRATIS"}</span>${u.verificado ? "" : ' <span class="pill no-verif">SIN VERIFICAR</span>'}</td>
+                    <td>${u.usos_hoy}</td>
+                    <td>${u.apikey}</td>
+                    <td class="acciones-fila">
+                        <button class="btn-mini oscuro" data-plan="${esVip ? "gratis" : "vip"}" data-id="${u.id}">${esVip ? "QUITAR VIP" : "HACER VIP"}</button>
+                        <button class="btn-mini peligro" data-eliminar="${u.id}" data-nombre="${u.usuario}">ELIMINAR</button>
+                    </td>
+                `;
+                cuerpo.appendChild(fila);
+            }
+        }
+
+        $("tbody").addEventListener("click", async (e) => {
+            const btnPlan = e.target.closest("[data-plan]");
+            const btnDel = e.target.closest("[data-eliminar]");
+            if (btnPlan) {
+                btnPlan.disabled = true;
+                try {
+                    const r = await fetch(`/admin/usuarios/${btnPlan.dataset.id}/plan`, {
+                        method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ plan: btnPlan.dataset.plan })
+                    });
+                    const d = await r.json();
+                    mostrarMensaje(d.message || "Listo", d.status);
+                    if (d.status) cargar();
+                } catch { mostrarMensaje("No se pudo conectar", false); }
+                btnPlan.disabled = false;
+            }
+            if (btnDel) {
+                if (!confirm(`¿Eliminar la cuenta de ${btnDel.dataset.nombre}? No se puede deshacer.`)) return;
+                btnDel.disabled = true;
+                try {
+                    const r = await fetch(`/admin/usuarios/${btnDel.dataset.eliminar}/eliminar`, { method: "POST" });
+                    const d = await r.json();
+                    mostrarMensaje(d.message || "Listo", d.status);
+                    if (d.status) cargar();
+                } catch { mostrarMensaje("No se pudo conectar", false); }
+                btnDel.disabled = false;
+            }
+        });
+
+        cargar();
+    </script>
+</body>
+</html>
